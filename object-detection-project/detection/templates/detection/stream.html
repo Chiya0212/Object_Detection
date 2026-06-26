@@ -1,0 +1,50 @@
+{% extends "detection/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} &middot; Object Detection &amp; Tracking{% endblock %}
+
+{% block content %}
+<section class="stream-page">
+    <div class="stream-head">
+        <div>
+            <a class="back-link" href="{% url 'detection:dashboard' %}">&larr; Back to dashboard</a>
+            <h1 class="text-balance">{{ title }}</h1>
+            <p class="muted">{{ subtitle }}</p>
+        </div>
+        <div class="stream-status" data-stream-status>
+            <span class="status-dot"></span>
+            <span class="status-text">Connecting…</span>
+        </div>
+    </div>
+
+    <div class="stream-stage">
+        <img
+            class="stream-image"
+            data-stream
+            src="{{ stream_url }}"
+            alt="Annotated video stream with detection boxes and tracking IDs"
+        >
+        <div class="stream-corner tl" aria-hidden="true"></div>
+        <div class="stream-corner tr" aria-hidden="true"></div>
+        <div class="stream-corner bl" aria-hidden="true"></div>
+        <div class="stream-corner br" aria-hidden="true"></div>
+    </div>
+
+    <div class="stream-controls">
+        <button class="btn btn-ghost" data-stream-toggle>Pause stream</button>
+        <button class="btn btn-ghost" data-stream-reload>Reconnect</button>
+        <span class="legend">
+            <span class="legend-item"><i class="swatch"></i> Bounding box</span>
+            <span class="legend-item">#ID Tracking identity</span>
+        </span>
+    </div>
+
+    {% if source_kind == "webcam" %}
+    <p class="note">
+        The webcam stream reads from the server&rsquo;s default camera (device 0).
+        It requires a machine with an attached camera and will not work on a
+        headless cloud host.
+    </p>
+    {% endif %}
+</section>
+{% endblock %}

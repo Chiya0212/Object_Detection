@@ -1,0 +1,141 @@
+{% extends "detection/base.html" %}
+{% load static %}
+
+{% block title %}Dashboard &middot; Object Detection &amp; Tracking{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <span class="eyebrow">Real-time computer vision</span>
+        <h1 class="text-balance">Detect &amp; track every object in your video stream.</h1>
+        <p class="text-pretty">
+            Stream from a webcam or upload a clip. Each frame is run through a
+            pre-trained <strong>YOLO</strong> model, and objects are followed across
+            frames with <strong>Deep SORT</strong> &mdash; complete with labels,
+            bounding boxes, and persistent tracking IDs.
+        </p>
+        <div class="hero-actions">
+            <a class="btn btn-primary" href="{% url 'detection:webcam' %}">
+                Start live webcam
+            </a>
+            <a class="btn btn-ghost" href="#upload">Upload a video</a>
+        </div>
+        <dl class="stat-row">
+            <div><dt>Backends</dt><dd>3</dd></div>
+            <div><dt>Tracker</dt><dd>Deep SORT</dd></div>
+            <div><dt>Classes</dt><dd>80 COCO</dd></div>
+        </dl>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+        <div class="scan-frame">
+            <div class="bbox bbox-a"><span>person #1</span></div>
+            <div class="bbox bbox-b"><span>car #4</span></div>
+            <div class="bbox bbox-c"><span>dog #7</span></div>
+            <div class="scanline"></div>
+        </div>
+    </div>
+</section>
+
+<section class="panel-grid">
+    <article class="panel" id="upload">
+        <header class="panel-head">
+            <h2>Upload a video</h2>
+            <p>Pick a detection backend and process a clip.</p>
+        </header>
+
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+
+        <form class="upload-form" method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-errors">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <label class="field">
+                <span class="field-label">Title</span>
+                {{ form.title }}
+                {{ form.title.errors }}
+            </label>
+
+            <label class="field">
+                <span class="field-label">Detection backend</span>
+                {{ form.backend }}
+                {{ form.backend.errors }}
+            </label>
+
+            <label class="field" id="dropzone">
+                <span class="field-label">Video file</span>
+                <div class="dropzone-inner" data-dropzone>
+                    <span class="dropzone-icon" aria-hidden="true">+</span>
+                    <span class="dropzone-text">Drag &amp; drop or browse</span>
+                    <span class="dropzone-name" data-file-name></span>
+                </div>
+                {{ form.video }}
+                {{ form.video.errors }}
+            </label>
+
+            <button class="btn btn-primary btn-block" type="submit">
+                Process video
+            </button>
+        </form>
+    </article>
+
+    <article class="panel">
+        <header class="panel-head">
+            <h2>Processed videos</h2>
+            <p>Open any clip to watch the annotated stream.</p>
+        </header>
+
+        {% if uploads %}
+            <ul class="video-list">
+                {% for upload in uploads %}
+                    <li>
+                        <a href="{% url 'detection:video_detail' upload.pk %}">
+                            <span class="video-name">{{ upload }}</span>
+                            <span class="video-meta">
+                                <span class="tag">{{ upload.get_backend_display }}</span>
+                                <time>{{ upload.uploaded_at|date:"M d, H:i" }}</time>
+                            </span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty-state">
+                <p>No videos yet. Upload one to get started.</p>
+            </div>
+        {% endif %}
+    </article>
+</section>
+
+<section class="how-it-works">
+    <h2>How it works</h2>
+    <ol class="steps">
+        <li>
+            <span class="step-no">01</span>
+            <h3>Capture</h3>
+            <p>OpenCV reads frames from a webcam or uploaded video file in real time.</p>
+        </li>
+        <li>
+            <span class="step-no">02</span>
+            <h3>Detect</h3>
+            <p>A pre-trained YOLO model finds objects and returns bounding boxes per frame.</p>
+        </li>
+        <li>
+            <span class="step-no">03</span>
+            <h3>Track</h3>
+            <p>Deep SORT associates detections across frames and assigns stable IDs.</p>
+        </li>
+        <li>
+            <span class="step-no">04</span>
+            <h3>Stream</h3>
+            <p>Annotated frames are streamed back to the browser as live MJPEG video.</p>
+        </li>
+    </ol>
+</section>
+{% endblock %}
